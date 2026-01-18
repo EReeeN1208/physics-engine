@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(raylib_starter)
+project(physics-engine-demo)
 
 set(CMAKE_CXX_STANDARD 23)
 
@@ -20,11 +20,13 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 #
 #FetchContent_MakeAvailable(raylib)
 
-add_subdirectory( vendor/raylib-master)
+add_subdirectory(vendor/raylib-master)
+add_subdirectory(vendor/physics-engine)
 
 add_executable(${PROJECT_NAME})
 add_subdirectory(src)
 target_link_libraries(${PROJECT_NAME} raylib)
+target_link_libraries(${PROJECT_NAME} physics-engine)
 
 # Checks if OSX and links appropriate frameworks (Only required on MacOS)
 if (APPLE)
