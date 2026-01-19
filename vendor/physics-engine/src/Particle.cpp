@@ -31,6 +31,7 @@ void Particle::integrate(real dt)  {
 
     // Update position
     position.addScaledVector(velocity, dt);
+    position.addScaledVector(acceleration, 0.5 * dt * dt);
 
     Vector3 netAcceleration = acceleration;
     netAcceleration.addScaledVector(netForceAccumulator, inverseMass);

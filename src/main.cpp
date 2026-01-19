@@ -22,8 +22,8 @@ int main(void)
 {
     // Initialization
     //--------------------------------------------------------------------------------------
-    const int screenWidth = 800;
-    const int screenHeight = 450;
+    const int screenWidth = 1200;
+    const int screenHeight = 675;
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 3d camera free");
 
@@ -35,19 +35,30 @@ int main(void)
     camera.fovy = 60.0f;                                // Camera field-of-view Y
     camera.projection = CAMERA_PERSPECTIVE;             // Camera projection type
 
-    Vector3 cubePosition = { 0.0f, 0.0f, 0.0f };
+    Vector3 buoyancyCube = { 0.0f, 0.0f, 0.0f };
+    Vector3 springCube = { 0.0f, 0.0f, 0.0f };
     Vector3 planePosition = { 0.0f, -5.0f, 0.0f };
 
     physics_engine::ParticleForceRegistry forceRegistry{};
     physics_engine::ParticleBuoyancy buoyancyForce{0.5, 1, planePosition.y};
-    physics_engine::ParticleDrag dragForce{5, 15};
+
+    physics_engine::Vector3 springAnchor{10.0, 5.0, 5.0};
+
+    physics_engine::ParticleAnchoredSpring springForce {&springAnchor, 200, 3};
+    physics_engine::ParticleDrag dragForceWater{5, 15};
+    physics_engine::ParticleDrag dragForceAir{0.02, 0.67};
 
 
-    physics_engine::Vector3 cube_initial_pos{0.0, 0.0, 0.0};
-    physics_engine::Particle pCube{cube_initial_pos, 40, true};
+    physics_engine::Vector3 cubeInitialPos{0.0, 5.0, 0.0};
 
-    forceRegistry.add(&pCube, &buoyancyForce);
-    forceRegistry.add(&pCube, &dragForce);
+    physics_engine::Particle pCubeBuoyancy{cubeInitialPos, 40, true};
+    physics_engine::Particle pCubeSpring{cubeInitialPos, 40, true};
+
+    forceRegistry.add(&pCubeBuoyancy, &buoyancyForce);
+    forceRegistry.add(&pCubeBuoyancy, &dragForceWater);
+
+    forceRegistry.add(&pCubeSpring, &springForce);
+    forceRegistry.add(&pCubeSpring, &dragForceAir);
 
     Color oceanPlane = {50, 50, 160, 100};
 
@@ -79,19 +90,26 @@ int main(void)
 
 
 
-                pCube.integrate(GetFrameTime());
+                pCubeBuoyancy.integrate(GetFrameTime());
+                pCubeSpring.integrate(GetFrameTime());
 
                 //printf("\n\n");
                 //pCube.netForceAccumulator.debugPrint();
                 //pCube.acceleration.debugPrint();
 
-                convertVec3(cubePosition, pCube.position);
+                convertVec3(buoyancyCube, pCubeBuoyancy.position);
+                convertVec3(springCube, pCubeSpring.position);
 
-                DrawCube(cubePosition, 1.0f, 1.0f, 1.0f, RED);
-                DrawCubeWires(cubePosition, 1.0f, 1.0f, 1.0f, MAROON);
-                DrawPlane(planePosition, {10, 10}, oceanPlane);
+                DrawCube(buoyancyCube, 1.0f, 1.0f, 1.0f, RED);
+                DrawCubeWires(buoyancyCube, 1.0f, 1.0f, 1.0f, MAROON);
+                DrawPlane(planePosition, {30, 30}, oceanPlane);
 
-                DrawGrid(10, 1.0f);
+                DrawCube(springCube, 1.0f, 1.0f, 1.0f, BLUE);
+                DrawCubeWires(springCube, 1.0f, 1.0f, 1.0f, DARKBLUE);
+
+                DrawCylinderEx(springCube, {springAnchor.x, springAnchor.y, springAnchor.z}, 0.1, 0.1, 6, SKYBLUE);
+
+                //DrawGrid(10, 1.0f);
 
             EndMode3D();
 

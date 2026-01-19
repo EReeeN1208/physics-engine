@@ -113,7 +113,6 @@ void ParticleBuoyancy::updateForce(Particle *particle, real dt) {
         force.y = volume * liquidDensity * -submergePercent;
 
     }
-    force.debugPrint();
     particle->addForce(force);
 
 }
