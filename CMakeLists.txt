@@ -23,7 +23,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_subdirectory(vendor/raylib-master)
 add_subdirectory(vendor/physics-engine)
 
-add_executable(${PROJECT_NAME})
+add_executable(${PROJECT_NAME}
+        src/scenario1.cpp
+        src/scenarios.h)
 add_subdirectory(src)
 target_link_libraries(${PROJECT_NAME} raylib)
 target_link_libraries(${PROJECT_NAME} physics-engine)
