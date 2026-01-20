@@ -7,7 +7,7 @@
 using namespace physics_engine;
 
 real ParticleLink::currentLength() const {
-    Vector3 relativePos = p1->position - p2->position;
+    Vector3 relativePos = p1->getPosition() - p2->getPosition();
     return relativePos.magnitude();
 }
 
@@ -30,7 +30,7 @@ unsigned int ParticleCable::fillContact(ParticleContact *contact, unsigned int l
     contact->p2 = p2;
 
     //Calculate normal
-    Vector3 normal = p2->position - p1->position;
+    Vector3 normal = p2->getPosition() - p1->getPosition();
     normal.normalize();
 
     contact->contactNormal = normal;
@@ -38,6 +38,7 @@ unsigned int ParticleCable::fillContact(ParticleContact *contact, unsigned int l
     contact->penetration = length-maxLength;
     contact->restitution = restitution;
 
+    return 1;
 }
 
 ParticleRod::ParticleRod(Particle *p1, Particle *p2, real length) {
@@ -55,21 +56,21 @@ unsigned int ParticleRod::fillContact(ParticleContact *contact, unsigned int lim
     }
 
     contact->p1 = p1;
-    contact->p1 = p2;
+    contact->p2 = p2;
 
-    Vector3 normal = p2->position - p1->position;
+    Vector3 normal = p2->getPosition() - p1->getPosition();
     normal.normalize();
 
 
-    if (currentLength() > length) {
+    if (currentLen > length) {
         // rod is stretched
         contact->contactNormal = normal;
         contact->penetration = currentLen - length;
 
     } else {
         // rod is compressed
-        contact->contactNormal = -normal;
-        contact->penetration = length - currentLength();
+        contact->contactNormal = normal * -1.0;
+        contact->penetration = length - currentLen;
     }
 
     contact->restitution = 0;

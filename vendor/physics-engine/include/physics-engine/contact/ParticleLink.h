@@ -5,10 +5,11 @@
 #ifndef PARTICLELINK_H
 #define PARTICLELINK_H
 #include "ParticleContact.h"
+#include "ParticleContactGenerator.h"
 
 
 namespace physics_engine {
-    class ParticleLink {
+    class ParticleLink : public ParticleContactGenerator {
     public:
         // the two particles connected by this link
         Particle* p1;

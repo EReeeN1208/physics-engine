@@ -13,7 +13,7 @@ void physics_engine::ParticleContactResolver::setMaxIterations(unsigned int maxI
 }
 
 void physics_engine::ParticleContactResolver::resolveContacts(ParticleContact *contactArray, unsigned int numContacts, real dt) {
-    maxIterations = numContacts * 3;
+    //maxIterations = numContacts * 3;
     iterationsUsed = 0;
 
     while (iterationsUsed < maxIterations) {
@@ -26,8 +26,11 @@ void physics_engine::ParticleContactResolver::resolveContacts(ParticleContact *c
                 maxIndex = i;
             }
         }
-        contactArray[maxIndex].resolve(dt);
-    }
 
-    iterationsUsed++;
+        if (maxIndex == numContacts) break;
+
+        contactArray[maxIndex].resolve(dt);
+
+        iterationsUsed++;
+    }
 }

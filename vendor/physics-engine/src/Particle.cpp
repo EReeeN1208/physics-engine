@@ -72,3 +72,25 @@ void Particle::setInverseMass(real invMass) {
 real Particle::getInverseMass() const {
     return inverseMass;
 }
+
+Vector3 Particle::getAcceleration() {
+    return acceleration;
+}
+
+Vector3 Particle::getVelocity() {
+    return velocity;
+}
+
+Vector3 Particle::getPosition() {
+    return position;
+}
+
+void Particle::setAcceleration(Vector3 vec) {
+    acceleration = vec;
+}
+void Particle::setVelocity(Vector3 vec) {
+    velocity = vec;
+}
+void Particle::setPosition(Vector3 vec) {
+    position = vec;
+}

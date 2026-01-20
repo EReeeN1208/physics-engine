@@ -7,6 +7,8 @@
 #include <physics-engine/force/ParticleForceRegistry.h>
 
 #include "raylib.h"
+#include "physics-engine/ParticleWorld.h"
+#include "physics-engine/contact/ParticleLink.h"
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -37,35 +39,60 @@ int main(void)
 
     Vector3 buoyancyCube = { 0.0f, 0.0f, 0.0f };
     Vector3 springCube = { 0.0f, 0.0f, 0.0f };
+    Vector3 springCube2 = { 0.0f, 0.0f, 0.0f };
     Vector3 planePosition = { 0.0f, -5.0f, 0.0f };
 
-    physics_engine::ParticleForceRegistry forceRegistry{};
+    physics_engine::ParticleWorld world(1000, 0);
+
+    //physics_engine::ParticleForceRegistry forceRegistry{};
     physics_engine::ParticleBuoyancy buoyancyForce{0.5, 1, planePosition.y};
 
-    physics_engine::Vector3 springAnchor{10.0, 5.0, 5.0};
+    physics_engine::Vector3 springAnchor{10.0, 12.0, 5.0};
+    physics_engine::Vector3 cubeInitialPos{0.0, 5.0, 0.0};
+    physics_engine::Vector3 cubeInitialPos2{0.0, 10.0, 0.0};
 
-    physics_engine::ParticleAnchoredSpring springForce {&springAnchor, 200, 3};
+
+    physics_engine::ParticleAnchoredSpring springForce {&springAnchor, 40, 5};
     physics_engine::ParticleDrag dragForceWater{5, 15};
     physics_engine::ParticleDrag dragForceAir{0.02, 0.67};
 
 
-    physics_engine::Vector3 cubeInitialPos{0.0, 5.0, 0.0};
+    physics_engine::Particle pCubeBuoyancy{cubeInitialPos, 10, true};
+    physics_engine::Particle pCubeSpring{cubeInitialPos, 20, true};
+    physics_engine::Particle pCubeSpring2{cubeInitialPos2, 20, true};
 
-    physics_engine::Particle pCubeBuoyancy{cubeInitialPos, 40, true};
-    physics_engine::Particle pCubeSpring{cubeInitialPos, 40, true};
+    world.particles.push_back(&pCubeBuoyancy);
+    world.particles.push_back(&pCubeSpring);
+    world.particles.push_back(&pCubeSpring2);
 
-    forceRegistry.add(&pCubeBuoyancy, &buoyancyForce);
-    forceRegistry.add(&pCubeBuoyancy, &dragForceWater);
 
-    forceRegistry.add(&pCubeSpring, &springForce);
-    forceRegistry.add(&pCubeSpring, &dragForceAir);
+    world.forceRegistry.add(&pCubeBuoyancy, &buoyancyForce);
+    world.forceRegistry.add(&pCubeBuoyancy, &dragForceWater);
+
+    world.forceRegistry.add(&pCubeSpring, &springForce);
+    world.forceRegistry.add(&pCubeSpring, &dragForceAir);
+
+    world.forceRegistry.add(&pCubeSpring2, &dragForceAir);
+
+    bool a = false;
+    if (a) {
+        physics_engine::ParticleCable cable(&pCubeSpring, &pCubeSpring2, 10, 0.5);
+        world.contactGenerators.push_back(&cable);
+    } else {
+        physics_engine::ParticleRod rodA(&pCubeSpring, &pCubeSpring2, 5);
+        physics_engine::ParticleRod rodB(&pCubeSpring2, &pCubeSpring, 5);
+        world.contactGenerators.push_back(&rodA);
+        world.contactGenerators.push_back(&rodB);
+    }
 
     Color oceanPlane = {50, 50, 160, 100};
 
 
     DisableCursor();                    // Limit cursor to relative movement inside the window
 
-    SetTargetFPS(1000);            // Set our game to run at 60 frames-per-second
+    float dt = 0.0008;
+
+    SetTargetFPS(1000);
     //--------------------------------------------------------------------------------------
 
     // Main game loop
@@ -85,31 +112,33 @@ int main(void)
             ClearBackground(RAYWHITE);
 
             BeginMode3D(camera);
-                forceRegistry.updateForces(GetFrameTime());
+                world.startFrame();
 
+                //dt = GetFrameTime();
 
-
-
-                pCubeBuoyancy.integrate(GetFrameTime());
-                pCubeSpring.integrate(GetFrameTime());
-
-                //printf("\n\n");
-                //pCube.netForceAccumulator.debugPrint();
-                //pCube.acceleration.debugPrint();
 
                 convertVec3(buoyancyCube, pCubeBuoyancy.position);
                 convertVec3(springCube, pCubeSpring.position);
+                convertVec3(springCube2, pCubeSpring2.position);
 
                 DrawCube(buoyancyCube, 1.0f, 1.0f, 1.0f, RED);
                 DrawCubeWires(buoyancyCube, 1.0f, 1.0f, 1.0f, MAROON);
-                DrawPlane(planePosition, {30, 30}, oceanPlane);
 
                 DrawCube(springCube, 1.0f, 1.0f, 1.0f, BLUE);
                 DrawCubeWires(springCube, 1.0f, 1.0f, 1.0f, DARKBLUE);
 
+                DrawCube(springCube2, 1.0f, 1.0f, 1.0f, BLUE);
+                DrawCubeWires(springCube2, 1.0f, 1.0f, 1.0f, DARKBLUE);
+
                 DrawCylinderEx(springCube, {springAnchor.x, springAnchor.y, springAnchor.z}, 0.1, 0.1, 6, SKYBLUE);
 
+
+                DrawPlane(planePosition, {30, 30}, oceanPlane);
+
                 //DrawGrid(10, 1.0f);
+
+
+                world.runPhysics(dt);
 
             EndMode3D();
 

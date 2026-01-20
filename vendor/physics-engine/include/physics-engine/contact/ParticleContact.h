@@ -24,6 +24,8 @@ namespace physics_engine {
 
         real penetration;
 
+        ParticleContact();
+
         ParticleContact(Particle* p1, Particle* p2, real restitution, Vector3 contactNormal);
 
         void resolve(real dt);

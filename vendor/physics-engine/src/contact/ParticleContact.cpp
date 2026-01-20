@@ -7,6 +7,11 @@
 #include <physics-engine/constants.h>
 using namespace physics_engine;
 
+ParticleContact::ParticleContact() {
+    this->p1 = nullptr;
+    this->p2 = nullptr;
+}
+
 ParticleContact::ParticleContact(Particle *p1, Particle *p2, real restitution, Vector3 contactNormal) {
     this->p1 = p1;
     this->p2 = p2;
@@ -20,9 +25,9 @@ void ParticleContact::resolve(real dt) {
 }
 
 real ParticleContact::calculateSeparatingVelocity() const {
-    Vector3 relativeVelocity = p1->velocity;
+    Vector3 relativeVelocity = p1->getVelocity();
     if (p2 != nullptr) {
-        relativeVelocity -= p2->velocity;
+        relativeVelocity -= p2->getVelocity();
     }
     return relativeVelocity * contactNormal;
 }
@@ -38,9 +43,9 @@ void ParticleContact::resolveVelocity(real dt) {
     real newSeparatingVelocity = -separatingVelocity * restitution;
 
 
-    Vector3 accCausedVelocity = p1->acceleration;
+    Vector3 accCausedVelocity = p1->getAcceleration();
     if (p2 != nullptr) {
-        accCausedVelocity -= p2->acceleration;
+        accCausedVelocity -= p2->getAcceleration();
     }
     real accCausedSepVelocity = accCausedVelocity * contactNormal * dt;
 
@@ -63,13 +68,14 @@ void ParticleContact::resolveVelocity(real dt) {
         return;
     }
 
-    real impulse = deltaVelocity * inverseMassTotal;
+    real impulse = deltaVelocity / inverseMassTotal;
 
     Vector3 impulsePerInverseMass = contactNormal * impulse;
-    p1->velocity += impulsePerInverseMass * p1->getMass();
+
+    p1->setVelocity(p1->getVelocity() + impulsePerInverseMass * p1->getInverseMass());
     if (p2 != nullptr) {
         // direction is reversed
-        p2->velocity -= impulsePerInverseMass * p2->getMass();
+        p2->setVelocity(p2->getVelocity() - impulsePerInverseMass * p2->getInverseMass());
     }
 }
 
@@ -91,10 +97,10 @@ void ParticleContact::resolvePenetration(real dt) {
 
     Vector3 movePerInverseMass = contactNormal * (-penetration/inverseMassTotal);
 
-    p1->position += movePerInverseMass * p1->getInverseMass();
+    p1->setPosition(p1->getPosition() + movePerInverseMass * p1->getInverseMass());
     if (p2 != nullptr) {
         // direction is reversed
-        p2->position -= movePerInverseMass * p2->getInverseMass();
+        p2->setPosition(p2->getPosition() + movePerInverseMass * p2->getInverseMass());
     }
 
 }
