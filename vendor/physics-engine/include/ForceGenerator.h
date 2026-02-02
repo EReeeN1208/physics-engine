@@ -1,0 +1,48 @@
+//
+// Created by erenk on 2/2/2026.
+//
+
+#ifndef FORCEGENERATOR_H
+#define FORCEGENERATOR_H
+#include "RigidBody.h"
+
+
+using namespace glm;
+namespace physics_engine {
+    class ForceGenerator {
+    public:
+        // overload to apply force according to force source
+        virtual void updateForce(RigidBody *body, float dt) = 0;
+    };
+
+    class GravityForce : public ForceGenerator {
+        vec3 gravity;
+    public:
+        GravityForce(const vec3 &gravity);
+
+        virtual void updateForce(RigidBody *body, float dt);
+    };
+
+    class SpringForce : public ForceGenerator {
+        // Connection point in the objects local coordinates
+        vec3 localConnectionPoint;
+
+        // Connection point in the other objects local coordinates
+        vec3 otherConnectionPoint;
+
+        RigidBody *other;
+
+        float springConstant;
+        float restLength;
+
+    public:
+        SpringForce(const vec3 &localConnectionPoint, const vec3 &otherConnectionPoint,
+            RigidBody *other, float springConstant, float restLength);
+
+        virtual void updateForce(RigidBody *body, float dt);
+    };
+}
+
+
+
+#endif //FORCEGENERATOR_H

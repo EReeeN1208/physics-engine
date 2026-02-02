@@ -9,7 +9,7 @@
 
 namespace physics_engine {
 
-#define GRAVITATIONAL_CONSTANT (real)9.81
+#define GRAVITATIONAL_CONSTANT 9.81f
 
 }
 
