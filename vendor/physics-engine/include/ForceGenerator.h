@@ -7,6 +7,7 @@
 #include "RigidBody.h"
 
 
+
 using namespace glm;
 namespace physics_engine {
     class ForceGenerator {
@@ -38,6 +39,22 @@ namespace physics_engine {
     public:
         SpringForce(const vec3 &localConnectionPoint, const vec3 &otherConnectionPoint,
             RigidBody *other, float springConstant, float restLength);
+
+        virtual void updateForce(RigidBody *body, float dt);
+    };
+
+    class AnchoredSpringForce : public ForceGenerator {
+        // Connection point in the objects local coordinates
+        vec3 localConnectionPoint;
+
+        // Connection point in world coordinates
+        vec3 anchorPoint;
+
+        float springConstant;
+        float restLength;
+
+    public:
+        AnchoredSpringForce(const vec3 &localConnectionPoint, const vec3 &anchorPoint, float springConstant, float restLength);
 
         virtual void updateForce(RigidBody *body, float dt);
     };

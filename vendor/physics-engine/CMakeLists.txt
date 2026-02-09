@@ -6,7 +6,12 @@ add_library(${PROJECT_NAME} physics_engine.cpp include/constants.h
         src/RigidBody.cpp
         include/RigidBody.h
         src/ForceGenerator.cpp
-        include/ForceGenerator.h)
+        include/ForceGenerator.h
+        src/World.cpp
+        include/World.h
+        src/ForceRegistry.cpp
+        include/ForceRegistry.h
+)
 
 add_subdirectory(vendor/glm-1.0.2)
 target_link_libraries(PHYSICS-ENGINE glm::glm-header-only)

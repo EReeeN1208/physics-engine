@@ -4,6 +4,8 @@
 
 #include "ForceGenerator.h"
 
+#include <cstdio>
+
 using namespace physics_engine;
 using namespace glm;
 
@@ -38,4 +40,31 @@ void SpringForce::updateForce(RigidBody *body, float dt) {
     vec3 force = normalize(dist); //get direction of force
     force *= (-springDisplacement * springConstant); // multiply direction by magnitude
     body->addForceAtWorldPoint(force, localConnectionPtWorld);
+}
+
+AnchoredSpringForce::AnchoredSpringForce(const vec3 &localConnectionPoint, const vec3 &anchorPoint,
+    float springConstant, float restLength) {
+    this->localConnectionPoint = localConnectionPoint;
+    this->anchorPoint = anchorPoint;
+    this->springConstant = springConstant;
+    this->restLength = restLength;
+}
+
+void AnchoredSpringForce::updateForce(RigidBody *body, float dt) {
+    vec3 localConnectionPtWorld = body->getPointInWorldSpace(localConnectionPoint);
+    vec3 anchorPointWorld = anchorPoint;
+
+    printf("%f, %f, %f\n", localConnectionPtWorld.x, localConnectionPtWorld.y, localConnectionPtWorld.z);
+    printf("%f, %f, %f\n", anchorPointWorld.x, anchorPointWorld.y, anchorPointWorld.z);
+
+    vec3 dist = localConnectionPtWorld - anchorPointWorld;
+
+    //float springDisplacement = fabsf(length(dist) - restLength);
+    float springDisplacement = length(dist) - restLength;
+
+    vec3 force = normalize(dist); //get direction of force
+    force *= (-springDisplacement * springConstant); // multiply direction by magnitude
+    body->addForceAtWorldPoint(force, localConnectionPtWorld);
+    printf("%f, %f, %f\n", force.x, force.y, force.z);
+    printf("%f, %f, %f\n\n\n", body->position.x, body->position.y, body->position.z);
 }
