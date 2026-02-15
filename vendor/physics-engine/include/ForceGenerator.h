@@ -24,6 +24,15 @@ namespace physics_engine {
         virtual void updateForce(RigidBody *body, float dt);
     };
 
+    class DragForce : public ForceGenerator {
+        float k1;
+        float k2;
+    public:
+        DragForce(float k1, float k2);
+
+        virtual void updateForce(RigidBody *body, float dt);
+    };
+
     class SpringForce : public ForceGenerator {
         // Connection point in the objects local coordinates
         vec3 localConnectionPoint;

@@ -12,14 +12,13 @@
 
 
 
-int scenario1()
-{
+int scenario1() {
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 1280;
     const int screenHeight = 720;
 
-    InitWindow(screenWidth, screenHeight, "raylib [core] example - 3d camera free");
+    InitWindow(screenWidth, screenHeight, "Cube Spring Pendulum");
 
     // Define the camera to look into our 3d world
     Camera3D camera = { 0 };
@@ -46,14 +45,17 @@ int scenario1()
     physics_engine::RigidBody body = physics_engine::RigidBody({7, 7, 7}, bodyMass, false);
     body.setInertiaTensor(mat3(0.1666f * bodyMass * (powf(bodyExtent, 2))));
     body.angularDamping = 0.999;
-    body.linearDamping = 0.99995;
+    //body.linearDamping = 0.99995;
+    body.linearDamping = 1;
 
     physics_engine::AnchoredSpringForce spring_force = physics_engine::AnchoredSpringForce(springLocalConnectionPoint, springAnchor, 10, 10);
     physics_engine::GravityForce gravity_force = physics_engine::GravityForce({0, -9.81, 0});
+    physics_engine::DragForce dragForce = physics_engine::DragForce(0.05f, 0.0674);
 
     world.bodyRegistrations.push_back(&body);
     world.forceRegistry.add(&body, &spring_force);
     world.forceRegistry.add(&body, &gravity_force);
+    world.forceRegistry.add(&body, &dragForce);
 
     DisableCursor();                    // Limit cursor to relative movement inside the window
 
@@ -102,14 +104,14 @@ int scenario1()
 
             EndMode3D();
 
-            DrawRectangle( 10, 10, 360, 118, Fade(SKYBLUE, 0.5f));
-            DrawRectangleLines( 10, 10, 360, 118, BLUE);
-            DrawText("Red: Spring", 20, 20, 10, BLACK);
-            DrawText("Note: Force vectors are scaled such that Fnet = AccNet", 20, 40, 10, BLACK);
+        DrawRectangle( 10, 10, 720, 128, Fade(SKYBLUE, 0.5f));
+        DrawRectangleLines( 10, 10, 720, 128, BLUE);
+        DrawText("Red: Hookean Spring", 20, 20, 20, BLACK);
+        DrawText("Force vectors are scaled such that Fnet = AccNet", 20, 40, 20, BLACK);
 
-            DrawText("Orange: Force Components", 20, 65, 10, DARKGRAY);
-            DrawText("Green: Net Force & Acceleration", 20, 85, 10, DARKGRAY);
-            DrawText("Blue: Velocity", 20, 105, 10, DARKGRAY);
+        DrawText("Orange: Force Components (Drag, G, Spring)", 20, 65, 20, DARKGRAY);
+        DrawText("Green: Net Force & Acceleration", 20, 85, 20, DARKGRAY);
+        DrawText("Blue: Velocity", 20, 105, 20, DARKGRAY);
 
         EndDrawing();
         //----------------------------------------------------------------------------------

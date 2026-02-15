@@ -20,8 +20,19 @@ void GravityForce::updateForce(RigidBody *body, float dt) {
     body->addForce(gravity * body->getMass());
 }
 
+DragForce::DragForce(float k1, float k2) {
+    this->k1 = k1;
+    this->k2 = k2;
+}
+
+void DragForce::updateForce(RigidBody *body, float dt) {
+    float magnitude = glm::length(body->velocity);
+    vec3 dragForce = body->velocity * k1 + (body->velocity * magnitude * k2);
+    body->addForce(-dragForce);
+}
+
 SpringForce::SpringForce(const vec3 &localConnectionPoint, const vec3 &otherConnectionPoint, RigidBody *other,
-    float springConstant, float restLength) {
+                         float springConstant, float restLength) {
     this->localConnectionPoint = localConnectionPoint;
     this->otherConnectionPoint = otherConnectionPoint;
     this->other = other;

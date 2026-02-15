@@ -26,9 +26,11 @@ add_subdirectory(vendor/physics-engine)
 
 add_executable(${PROJECT_NAME} MACOSX_BUNDLE
         src/scenario1.cpp
+        src/scenario2.cpp
         src/scenarios.h
         src/scenario_util.cpp
-        src/scenario_util.h)
+        src/scenario_util.h
+        src/scenario3.cpp)
 
 add_subdirectory(src)
 
