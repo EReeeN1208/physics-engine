@@ -59,11 +59,11 @@ vec3 RigidBody::getPointInWorldSpace(const vec3 &pObject) {
 
 void RigidBody::calculateDerivedData() {
     mat3 _rot = toMat3(orientation);
-    printf("%f, %f, %f, %f\n", orientation.x, orientation.y, orientation.z, orientation.w);
+    //printf("%f, %f, %f, %f\n", orientation.x, orientation.y, orientation.z, orientation.w);
     transformMatrix = translate(mat4(1.0f), position) * mat4(_rot);
     inverseInertiaTensorWorld = _rot * inverseInertiaTensor * transpose(_rot);
 
-    PrintMat4(transformMatrix);
+    //PrintMat4(transformMatrix);
 }
 
 void RigidBody::integrate(float dt)  {

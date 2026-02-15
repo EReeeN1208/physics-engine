@@ -25,6 +25,6 @@ void World::runPhysics(float dt) {
 
     for (RigidBody* body : bodyRegistrations) {
         body->integrate(dt);
-        printf("bla\n");
+        //printf("bla\n");
     }
 }

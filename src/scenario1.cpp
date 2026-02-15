@@ -83,7 +83,7 @@ int scenario1()
                 world.startFrame();
 
                 dt = GetFrameTime();
-                printf("dt: %f\n", dt);
+                //printf("dt: %f\n", dt);
                 //dt = 0.001;
 
                 cubeModel.transform = MatToRl(body.transformMatrix);
@@ -104,12 +104,14 @@ int scenario1()
 
             EndMode3D();
 
-            DrawRectangle( 10, 10, 320, 93, Fade(SKYBLUE, 0.5f));
-            DrawRectangleLines( 10, 10, 320, 93, BLUE);
+            DrawRectangle( 10, 10, 360, 118, Fade(SKYBLUE, 0.5f));
+            DrawRectangleLines( 10, 10, 360, 118, BLUE);
             DrawText("Red: Spring", 20, 20, 10, BLACK);
-            DrawText("Orange: Force Components", 40, 40, 10, DARKGRAY);
-            DrawText("Green: Net Force", 40, 60, 10, DARKGRAY);
-            DrawText("Blue: Velocity", 40, 80, 10, DARKGRAY);
+            DrawText("Note: Force vectors are scaled such that Fnet = AccNet", 20, 40, 10, BLACK);
+
+            DrawText("Orange: Force Components", 20, 65, 10, DARKGRAY);
+            DrawText("Green: Net Force & Acceleration", 20, 85, 10, DARKGRAY);
+            DrawText("Blue: Velocity", 20, 105, 10, DARKGRAY);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
