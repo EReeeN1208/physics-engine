@@ -80,23 +80,21 @@ int scenario1()
 
             BeginMode3D(camera);
 
-                world.startFrame();
-
                 dt = GetFrameTime();
                 //printf("dt: %f\n", dt);
                 //dt = 0.001;
 
-                cubeModel.transform = MatToRl(body.transformMatrix);
+                world.startFrame();
+                world.runPhysics(dt);
 
+                cubeModel.transform = MatToRl(body.transformMatrix);
                 DrawModel(cubeModel, Vector3Zero(), 1.0f, SKYBLUE);
+                DrawModelWires(cubeModel, Vector3Zero(), 1.0f, DARKBLUE);
+
                 vec3 springBodyPoint = body.getPointInWorldSpace(springLocalConnectionPoint);
-                // DrawCylinderEx(Vec3ToRL(springBodyPoint), Vec3ToRL(springAnchor), 0.03, 0.03, 12, { 230, 41, 55, 127});
                 drawSpring(springBodyPoint, springAnchor, 0.04, spring_force.restLength);
 
-
                 drawGridCustom(20, 2.0f, 'a', 0.2f);
-
-                world.runPhysics(dt);
 
                 drawArrow(body.position, body.velocity, 1.0, BLUE);
                 drawBodyArrows(body, body.getInverseMass());
