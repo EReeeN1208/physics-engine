@@ -12,6 +12,11 @@
 
 using namespace glm;
 
+#define F_UNSPECIFIED 'u'
+#define F_NET 'n'
+#define F_TYPE_GRAVITY 'g'
+#define F_TYPE_SPRING 's'
+
 namespace physics_engine {
     class RigidBody {
     private:
@@ -22,6 +27,15 @@ namespace physics_engine {
         mat3 inertiaTensor;
 
     public:
+
+        struct ForceComponent {
+            char forceType;
+            vec3 forceComponent;
+            vec3 forceWorldPoint;
+        };
+
+        typedef std::vector<ForceComponent> ForceComponents;
+
         RigidBody(vec3 pos, vec3 vel, float mass, bool earthGravity);
         RigidBody(vec3 pos, float mass, bool earthGravity);
 
@@ -44,6 +58,10 @@ namespace physics_engine {
 
         vec3 netForceAccumulator;
         vec3 netTorqueAccumulator;
+
+        ForceComponents forceComponents;
+        ForceComponent netForce;
+        vec3 netAcceleration;
 
         // Rough approximation of drag that removes a small portion of the object's velocity at each update.
         // Damping is required to remove energy added through numerical instability in the integrator.

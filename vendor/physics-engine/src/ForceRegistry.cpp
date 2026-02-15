@@ -19,6 +19,6 @@ void ForceRegistry::clear() {
 void ForceRegistry::updateForces(float dt) {
     for (const ForceRegistration& reg : registrations) {
         reg.gen->updateForce(reg.body, dt);
-        printf("blabla\n");
+        //printf("blabla\n");
     }
 }

@@ -4,36 +4,28 @@
 #include "raymath.h"
 #include "World.h"
 
+#include "scenario_util.h"
 
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
 
-inline Matrix ToRl(const glm::mat4& m)
-{
-    Matrix r;
 
-    r.m0  = m[0][0]; r.m4  = m[1][0]; r.m8  = m[2][0]; r.m12 = m[3][0];
-    r.m1  = m[0][1]; r.m5  = m[1][1]; r.m9  = m[2][1]; r.m13 = m[3][1];
-    r.m2  = m[0][2]; r.m6  = m[1][2]; r.m10 = m[2][2]; r.m14 = m[3][2];
-    r.m3  = m[0][3]; r.m7  = m[1][3]; r.m11 = m[2][3]; r.m15 = m[3][3];
-
-    return r;
-}
 
 int scenario1()
 {
     // Initialization
     //--------------------------------------------------------------------------------------
-    const int screenWidth = 1200;
-    const int screenHeight = 675;
+    const int screenWidth = 1600;
+    const int screenHeight = 900;
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 3d camera free");
 
     // Define the camera to look into our 3d world
     Camera3D camera = { 0 };
-    camera.position = (Vector3){ 10.0f, 10.0f, 10.0f }; // Camera position
-    camera.target = (Vector3){ 0.0f, 0.0f, 0.0f };      // Camera looking at point
+    camera.position = (Vector3){ -25.0f, 10.0f, 25.0f }; // Camera position
+    //camera.position = (Vector3){ 10.0f, 10.0f, 10.0f }; // Default camera position
+    camera.target = (Vector3){ 0.0f, -2.0f, 0.0f };      // Camera looking at point
     camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };          // Camera up vector (rotation towards target)
     camera.fovy = 60.0f;                                // Camera field-of-view Y
     camera.projection = CAMERA_PERSPECTIVE;             // Camera projection typ
@@ -54,7 +46,7 @@ int scenario1()
     physics_engine::RigidBody body = physics_engine::RigidBody({7, 7, 7}, bodyMass, false);
     body.setInertiaTensor(mat3(0.1666f * bodyMass * (powf(bodyExtent, 2))));
     body.angularDamping = 0.999;
-    body.linearDamping = 0.9999;
+    body.linearDamping = 0.99995;
 
     physics_engine::AnchoredSpringForce spring_force = physics_engine::AnchoredSpringForce(springLocalConnectionPoint, springAnchor, 10, 10);
     physics_engine::GravityForce gravity_force = physics_engine::GravityForce({0, -9.81, 0});
@@ -94,20 +86,30 @@ int scenario1()
                 printf("dt: %f\n", dt);
                 //dt = 0.001;
 
-                cubeModel.transform = ToRl(body.transformMatrix);
+                cubeModel.transform = MatToRl(body.transformMatrix);
 
                 DrawModel(cubeModel, Vector3Zero(), 1.0f, SKYBLUE);
                 vec3 springBodyPoint = body.getPointInWorldSpace(springLocalConnectionPoint);
-                DrawCylinderEx({springBodyPoint.x, springBodyPoint.y, springBodyPoint.z}, {springAnchor.x, springAnchor.y, springAnchor.z}, 0.03, 0.03, 12, RED);
+                // DrawCylinderEx(Vec3ToRL(springBodyPoint), Vec3ToRL(springAnchor), 0.03, 0.03, 12, { 230, 41, 55, 127});
+                drawSpring(springBodyPoint, springAnchor, 0.04, spring_force.restLength);
 
-                DrawGrid(50, 1.0f);
+
+                drawGridCustom(20, 2.0f, 'a', 0.2f);
 
                 world.runPhysics(dt);
+
+                drawArrow(body.position, body.velocity, 1.0, BLUE);
+                drawBodyArrows(body, body.getInverseMass());
+
 
             EndMode3D();
 
             DrawRectangle( 10, 10, 320, 93, Fade(SKYBLUE, 0.5f));
             DrawRectangleLines( 10, 10, 320, 93, BLUE);
+            DrawText("Red: Spring", 20, 20, 10, BLACK);
+            DrawText("Orange: Force Components", 40, 40, 10, DARKGRAY);
+            DrawText("Green: Net Force", 40, 60, 10, DARKGRAY);
+            DrawText("Blue: Velocity", 40, 80, 10, DARKGRAY);
 
         EndDrawing();
         //----------------------------------------------------------------------------------

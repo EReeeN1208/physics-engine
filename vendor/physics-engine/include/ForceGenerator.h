@@ -32,11 +32,11 @@ namespace physics_engine {
         vec3 otherConnectionPoint;
 
         RigidBody *other;
+    public:
 
         float springConstant;
         float restLength;
 
-    public:
         SpringForce(const vec3 &localConnectionPoint, const vec3 &otherConnectionPoint,
             RigidBody *other, float springConstant, float restLength);
 
@@ -49,11 +49,11 @@ namespace physics_engine {
 
         // Connection point in world coordinates
         vec3 anchorPoint;
+    public:
 
         float springConstant;
         float restLength;
 
-    public:
         AnchoredSpringForce(const vec3 &localConnectionPoint, const vec3 &anchorPoint, float springConstant, float restLength);
 
         virtual void updateForce(RigidBody *body, float dt);

@@ -70,14 +70,14 @@ void RigidBody::integrate(float dt)  {
 
     assert(dt >= 0.0);
 
-    vec3 netAcceleration = acceleration;
-    printf("netacc %f, %f, %f\n", netAcceleration.x, netAcceleration.y, netAcceleration.z);
+    netAcceleration = acceleration;
+    //printf("netacc %f, %f, %f\n", netAcceleration.x, netAcceleration.y, netAcceleration.z);
     netAcceleration += (inverseMass * netForceAccumulator);
-    printf("netacc %f, %f, %f\n", netAcceleration.x, netAcceleration.y, netAcceleration.z);
+    //printf("netacc %f, %f, %f\n", netAcceleration.x, netAcceleration.y, netAcceleration.z);
 
     vec3 netAngularAcceleration = mat3(inverseInertiaTensorWorld) * netTorqueAccumulator;
 
-    printf("netAngularAcceleration %f, %f, %f\n", netAngularAcceleration.x, netAngularAcceleration.y, netAngularAcceleration.z);
+    //printf("netAngularAcceleration %f, %f, %f\n", netAngularAcceleration.x, netAngularAcceleration.y, netAngularAcceleration.z);
 
     // Update velocity
     velocity+=netAcceleration*dt;
@@ -101,7 +101,7 @@ void RigidBody::integrate(float dt)  {
     orientation = glm::normalize(orientation + dq*dt);
 
     */
-    printf("angular velocity %f, %f, %f\n", angularVelocity.x, angularVelocity.y, angularVelocity.z);
+    //printf("angular velocity %f, %f, %f\n", angularVelocity.x, angularVelocity.y, angularVelocity.z);
 
 
     float angle = glm::length(angularVelocity) * dt;
@@ -111,27 +111,21 @@ void RigidBody::integrate(float dt)  {
         orientation = glm::normalize(delta * orientation);
     }
 
-    printf("quat: %f, %f, %f, %f\n", orientation.x, orientation.y, orientation.z, orientation.w);
-
-    calculateDerivedData();
-
-    // Clear net force accumulation
-    clearNetForceAccumulation();
-    clearNetTorqueAccumulation();
+    //printf("quat: %f, %f, %f, %f\n", orientation.x, orientation.y, orientation.z, orientation.w);
 }
 
 void RigidBody::addForce(const vec3 &f) {
     netForceAccumulator += f;
+    forceComponents.push_back({F_UNSPECIFIED, f, position});
 }
 
 void RigidBody::addForceAtWorldPoint(const vec3 &f, const vec3 &pWorld) {
 
+    forceComponents.push_back({F_UNSPECIFIED, f, pWorld});
+
     vec3 pt = pWorld - position;
 
-    addForce(f);
-
-    printf("cross world %f %f %f\n", cross(pWorld, f).x, cross(pWorld, f).y, cross(pWorld, f).z);
-
+    netForceAccumulator += f;
     netTorqueAccumulator += cross(pt, f);
 }
 
@@ -143,7 +137,9 @@ void RigidBody::addForceAtBodyPoint(const vec3& f, const vec3& pObject) {
 }
 
 void RigidBody::clearNetForceAccumulation() {
+    netForce = {F_NET, netForceAccumulator, position};
     netForceAccumulator = vec3(0.0f);
+    forceComponents.clear();
 }
 
 void RigidBody::clearNetTorqueAccumulation() {

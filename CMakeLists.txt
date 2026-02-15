@@ -25,7 +25,9 @@ add_subdirectory(vendor/physics-engine)
 
 add_executable(${PROJECT_NAME}
         src/scenario1.cpp
-        src/scenarios.h)
+        src/scenarios.h
+        src/scenario_util.cpp
+        src/scenario_util.h)
 add_subdirectory(src)
 target_link_libraries(${PROJECT_NAME} raylib)
 target_link_libraries(${PROJECT_NAME} physics-engine)

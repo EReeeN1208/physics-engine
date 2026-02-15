@@ -54,8 +54,8 @@ void AnchoredSpringForce::updateForce(RigidBody *body, float dt) {
     vec3 localConnectionPtWorld = body->getPointInWorldSpace(localConnectionPoint);
     vec3 anchorPointWorld = anchorPoint;
 
-    printf("%f, %f, %f\n", localConnectionPtWorld.x, localConnectionPtWorld.y, localConnectionPtWorld.z);
-    printf("%f, %f, %f\n", anchorPointWorld.x, anchorPointWorld.y, anchorPointWorld.z);
+    //printf("%f, %f, %f\n", localConnectionPtWorld.x, localConnectionPtWorld.y, localConnectionPtWorld.z);
+    //printf("%f, %f, %f\n", anchorPointWorld.x, anchorPointWorld.y, anchorPointWorld.z);
 
     vec3 dist = localConnectionPtWorld - anchorPointWorld;
 
@@ -65,6 +65,6 @@ void AnchoredSpringForce::updateForce(RigidBody *body, float dt) {
     vec3 force = normalize(dist); //get direction of force
     force *= (-springDisplacement * springConstant); // multiply direction by magnitude
     body->addForceAtWorldPoint(force, localConnectionPtWorld);
-    printf("%f, %f, %f\n", force.x, force.y, force.z);
-    printf("%f, %f, %f\n\n\n", body->position.x, body->position.y, body->position.z);
+    ///printf("%f, %f, %f\n", force.x, force.y, force.z);
+    //printf("%f, %f, %f\n\n\n", body->position.x, body->position.y, body->position.z);
 }
