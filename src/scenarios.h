@@ -11,3 +11,4 @@
 int scenario1();
 int scenario2();
 int scenario3();
+int scenario4();

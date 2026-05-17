@@ -10,12 +10,26 @@ int main(void)
     InitWindow(screenWidth, screenHeight, "Simulation Menu");
     SetTargetFPS(60);
 
+    auto runScenario = [&](int (*scenario)()) {
+        int result = scenario();
+        SetExitKey(KEY_ESCAPE);
+        EnableCursor();
+
+        if (result == 0) {
+            SetWindowSize(screenWidth, screenHeight);
+            SetWindowTitle("Simulation Menu");
+        }
+
+        return result;
+    };
+
     while (!WindowShouldClose())
     {
         // Input handling
-        if (IsKeyPressed(KEY_ONE))   scenario1();
-        if (IsKeyPressed(KEY_TWO))   scenario2();
-        if (IsKeyPressed(KEY_THREE)) scenario3();
+        if (IsKeyPressed(KEY_ONE) && runScenario(scenario1) != 0) break;
+        if (IsKeyPressed(KEY_TWO) && runScenario(scenario2) != 0) break;
+        if (IsKeyPressed(KEY_THREE) && runScenario(scenario3) != 0) break;
+        if (IsKeyPressed(KEY_FOUR) && runScenario(scenario4) != 0) break;
 
         // Drawing
         BeginDrawing();
@@ -26,6 +40,7 @@ int main(void)
         DrawText("1 - Cube Spring Pendulum", 260, 160, 20, GRAY);
         DrawText("2 - Cube Undergoing SHM", 260, 200, 20, GRAY);
         DrawText("3 - Projectile Motion", 260, 240, 20, GRAY);
+        DrawText("4 - Physical Pendulum", 260, 280, 20, GRAY);
 
         DrawText("WASD to move horizontally, Space & LCtrl to move up/down", 10, screenHeight - 60, 20, LIGHTGRAY);
 

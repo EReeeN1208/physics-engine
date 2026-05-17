@@ -18,7 +18,9 @@ int scenario3() {
     const int screenWidth = 1280;
     const int screenHeight = 720;
 
-    InitWindow(screenWidth, screenHeight, "Projectile Motion");
+    SetWindowSize(screenWidth, screenHeight);
+    SetWindowTitle("Projectile Motion");
+    SetExitKey(KEY_NULL);
 
     // Define the camera to look into our 3d world
     Camera3D camera = { 0 };
@@ -57,6 +59,10 @@ int scenario3() {
     // Main game loop
     while (!WindowShouldClose())        // Detect window close button or ESC key
     {
+        if (IsKeyPressed(KEY_ESCAPE)) {
+            return 0;
+        }
+
         // Update
         //----------------------------------------------------------------------------------
         UpdateCamera(&camera, CAMERA_FREE);
@@ -130,8 +136,7 @@ int scenario3() {
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-    CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 
-    return 0;
+    return 1;
 }
